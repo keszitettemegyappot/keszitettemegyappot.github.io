@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Készítettem egy appot</title>
+<meta name="description" content="Megnyomod, és csinál egy „Készítettem egy appot” posztot.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#ffffff, #0e1113);
+    --text: light-dark(#1c2529, #d7dde0);
+    --strong: light-dark(#0b1013, #f1f4f5);
+    --muted: light-dark(#5a6a72, #8d9da5);
+    --pill: light-dark(#e8edef, #22292d);
+    --pill-hover: light-dark(#dae1e4, #2e373c);
+    --line: light-dark(#dfe5e7, #252c30);
+    --accent: #c93a00;
+    --accent-hover: #a83000;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button { font: inherit; border: 0; cursor: pointer; border-radius: 999px; }
+  :focus-visible { outline: 3px solid light-dark(#0b62c4, #7ab7ff); outline-offset: 2px; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 1;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar div, main, footer { max-width: 760px; margin: 0 auto; padding-inline: 20px; }
+  .bar div { padding-block: 12px; }
+  #make {
+    width: 100%; min-height: 52px; padding: 10px 24px;
+    background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 1.1rem;
+  }
+  #make:hover { background: var(--accent-hover); }
+  #make:active { transform: translateY(1px); }
+
+  main { padding-block: 24px 32px; }
+  .meta { display: flex; align-items: center; gap: 10px; font-size: .875rem; line-height: 1.35; }
+  .avatar {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    display: grid; place-items: center; font-size: 20px;
+  }
+  .sub { font-weight: 700; color: var(--strong); }
+  .muted { color: var(--muted); }
+  #user { overflow-wrap: anywhere; }
+  h1 {
+    margin: 14px 0 10px; color: var(--strong);
+    font-size: clamp(1.35rem, 4.5vw, 1.65rem); line-height: 1.28; text-wrap: pretty;
+  }
+  .flair {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    background: light-dark(#0b5c7a, #14607c); color: #fff; font-size: .75rem; font-weight: 600;
+  }
+  #body { margin-top: 16px; overflow-wrap: break-word; }
+  #body p { margin: 0 0 14px; }
+  #body h2 { margin: 24px 0 8px; font-size: 1.15rem; color: var(--strong); }
+  #body ul { margin: 0 0 14px; padding-left: 24px; }
+  #body li { margin-bottom: 5px; }
+  #body strong { color: var(--strong); }
+  #body code { background: var(--pill); padding: 2px 6px; border-radius: 5px; font-size: .9em; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+    background: var(--pill); color: var(--text); border-radius: 999px;
+    font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  button.pill:hover { background: var(--pill-hover); }
+  #thread { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+  #thread ul { list-style: none; margin: 0; padding: 0; }
+  #thread > ul > li + li { margin-top: 22px; }
+  #thread ul ul { margin: 12px 0 0 13px; padding-left: 20px; border-left: 2px solid var(--line); }
+  #thread ul ul > li + li { margin-top: 14px; }
+  #thread .avatar { width: 28px; height: 28px; font-size: 15px; }
+  #thread .meta { gap: 8px; }
+  #thread .name { font-weight: 600; color: var(--strong); overflow-wrap: anywhere; min-width: 0; }
+  #thread .op { color: light-dark(#0b62c4, #7ab7ff); font-weight: 700; font-size: .75rem; }
+  #thread p { margin: 4px 0; overflow-wrap: break-word; }
+  #thread code { background: var(--pill); padding: 2px 6px; border-radius: 5px; font-size: .9em; }
+  #thread .score { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="bar"><div><button id="make" type="button">Készíts egy appot</button></div></div>
+
+<main>
+  <article>
+    <div class="meta">
+      <span class="avatar" id="avatar" aria-hidden="true"></span>
+      <div>
+        <div><span class="sub">r/programmingHungary</span> <span class="muted">· <span id="age"></span></span></div>
+        <div class="muted" id="user"></div>
+      </div>
+    </div>
+    <h1 id="title"></h1>
+    <span class="flair" id="flair"></span>
+    <div id="body"></div>
+    <div class="actions">
+      <span class="pill" id="votes"></span>
+      <span class="pill" id="comments"></span>
+      <button class="pill" id="copy" type="button">Szöveg másolása</button>
+      <button class="pill" id="link" type="button">Link másolása</button>
+    </div>
+  </article>
+  <section id="thread" aria-label="Kommentek">
+    <ul id="list"></ul>
+  </section>
+</main>
+
+
+<script src="slop.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let post;
+
+  const inline = (s) => s
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/`(.+?)`/g, "<code>$1</code>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+  const toHtml = (md) => md.split("\n\n").map((block) => {
+    if (block.startsWith("## ")) return `<h2>${inline(block.slice(3))}</h2>`;
+    if (block.startsWith("- ")) return `<ul>${block.split("\n").map((l) => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
+    return `<p>${inline(block)}</p>`;
+  }).join("");
+
+  const commentHtml = (c) => `<li>
+    <div class="meta">
+      <span class="avatar" aria-hidden="true" style="background:hsl(${c.hue} ${c.avatar ? 60 : 0}% 75%)">${c.avatar}</span>
+      <span class="name">${c.user}</span>${c.op ? '<span class="op">OP</span>' : ""}
+    </div>
+    ${c.text.split("\n\n").map((part) => `<p>${inline(part)}</p>`).join("")}
+    <div class="score">↑ ${String(c.votes).replace("-", "−")} ↓</div>
+    ${c.replies.length ? `<ul>${c.replies.map(commentHtml).join("")}</ul>` : ""}
+  </li>`;
+
+  function show(seed) {
+    post = generatePost(seed);
+    remember(post);
+    $("avatar").textContent = post.avatar;
+    $("avatar").style.background = `hsl(${post.hue} 60% 75%)`;
+    $("age").textContent = post.age;
+    $("user").textContent = "u/" + post.user;
+    $("title").textContent = post.title;
+    $("flair").textContent = post.flair;
+    $("body").innerHTML = toHtml(post.body);
+    $("votes").textContent = `↑ ${post.votes} ↓`;
+    $("comments").textContent = `💬 ${post.commentCount} komment`;
+    $("list").innerHTML = post.comments.map(commentHtml).join("");
+  }
+
+  const STORE = "olvasott";
+  let recent = [];
+  let titles = [];
+  const hash = (text) => {
+    let n = 5381;
+    for (let i = 0; i < text.length; i++) n = (n * 33 ^ text.charCodeAt(i)) >>> 0;
+    return n;
+  };
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (!Array.isArray(saved?.recent) || !Array.isArray(saved?.titles)) return;
+      recent = saved.recent.map((r) => ({ idea: r.idea, format: r.format, texts: new Set(r.texts) }));
+      titles = saved.titles;
+    } catch {}
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ recent: recent.map((r) => ({ ...r, texts: [...r.texts] })), titles }));
+    } catch {}
+  }
+
+  const fragments = (p) => [
+    ...p.body.split("\n").filter((line) => line && !line.startsWith("## ")),
+    ...p.comments.map((c) => c.key),
+  ];
+
+  function remember(p) {
+    recent.unshift({ idea: p.ideaIndex, format: p.format, texts: new Set(fragments(p).map(hash)) });
+    recent.length = Math.min(recent.length, 90);
+    titles = [hash(p.title), ...titles.filter((t) => t !== hash(p.title))].slice(0, 700);
+    save();
+  }
+
+  function next() {
+    load();
+    const fresh = [];
+    while (fresh.length < 80) {
+      const p = generatePost(Math.floor(Math.random() * 2 ** 32));
+      if (recent.slice(0, 78).some((r) => r.idea === p.ideaIndex) || p.format === recent[0]?.format) continue;
+      if (fresh.length && p.format !== fresh[0].format) continue;
+      fresh.push(p);
+    }
+    const score = (p) => {
+      const texts = fragments(p).map(hash);
+      return (titles.includes(hash(p.title)) ? 100 : 0) + recent.reduce((sum, r, age) => sum + texts.filter((t) => r.texts.has(t)).length / (age + 1), 0);
+    };
+    const { seed } = fresh.map((p) => [score(p), p]).sort((x, y) => x[0] - y[0])[0][1];
+    show(seed);
+    window.scrollTo(0, 0);
+  }
+
+  function fromHash() {
+    const seed = parseInt(location.hash.slice(1), 36);
+    if (!Number.isFinite(seed)) return next();
+    load();
+    show(seed);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  async function copy(button, text) {
+    const label = button.dataset.label ??= button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Kimásolva";
+    } catch {
+      button.textContent = "Nem sikerült";
+    }
+    setTimeout(() => (button.textContent = label), 1500);
+  }
+
+  $("make").onclick = next;
+  $("copy").onclick = (e) => copy(e.currentTarget, `# ${post.title}\n\n${post.body}`);
+  $("link").onclick = (e) => copy(e.currentTarget, `${location.origin}${location.pathname}#${post.seed.toString(36)}`);
+  addEventListener("hashchange", () => location.hash && fromHash());
+  fromHash();
+</script>
+</body>
+</html>
