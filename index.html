@@ -191,7 +191,7 @@
 
   function remember(p) {
     recent.unshift({ idea: p.ideaIndex, format: p.format, texts: new Set(fragments(p).map(hash)) });
-    recent.length = Math.min(recent.length, 90);
+    recent.length = Math.min(recent.length, 110);
     titles = [hash(p.title), ...titles.filter((t) => t !== hash(p.title))].slice(0, 700);
     save();
   }
@@ -201,7 +201,7 @@
     const fresh = [];
     while (fresh.length < 80) {
       const p = generatePost(Math.floor(Math.random() * 2 ** 32));
-      if (recent.slice(0, 78).some((r) => r.idea === p.ideaIndex) || p.format === recent[0]?.format) continue;
+      if (recent.slice(0, 98).some((r) => r.idea === p.ideaIndex) || p.format === recent[0]?.format) continue;
       if (fresh.length && p.format !== fresh[0].format) continue;
       fresh.push(p);
     }
